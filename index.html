@@ -319,6 +319,17 @@ function stepIngs(r, stepText){
     const name = sec[1].toLowerCase().trim();
     const inSec = all.filter(i => r.ingredients[i].toLowerCase().startsWith(name + ':'));
     if (inSec.length) pool = inSec;
+    else {
+      const hIdx = r.ingredients.findIndex(g => isHeaderIng(g) && g.replace(/:$/, '').toLowerCase().trim() === name);
+      if (hIdx >= 0) {
+        const sect = [];
+        for (let k = hIdx + 1; k < r.ingredients.length; k++) {
+          if (isHeaderIng(r.ingredients[k])) break;
+          sect.push(k);
+        }
+        if (sect.length) pool = sect;
+      }
+    }
   }
   if (/\b(all (your |the |remaining )?ingredients|everything|the rest|remaining ingredients)\b/.test(stepText.toLowerCase()) || (r.instructions && r.instructions.length === 1)) {
     return pool;
